@@ -26,3 +26,4 @@ class DB extends PDO {
         return $pdo;
     }
 }
+?>

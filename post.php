@@ -2,24 +2,19 @@
 
 include_once "pdo.php";
 
-try {
-    $db = (new DB())->connect();
-} catch (PDOException $e) {
-    echo json_encode(['status' => 'error', 'message' => 'Ошибка подключения к БД: ' . $e->getMessage()]);
-    exit;
-}
-
+$db = new DB();
+$pdo = $db->connect();
 
 // получаем данные для профессионалов
-if (isset($_POST['action']) && $_POST['action'] === 'get_prof') {
+if (($_POST['action'] ) === 'get_prof') {
     try {
-        $stmt = $db->query("SELECT * FROM prof");
+        $stmt = $pdo->query("SELECT * FROM prof");
         $prof = $stmt->fetchAll();
         
         echo json_encode(['status' => 'success', 'prof' => $prof]);
 
     } catch (PDOException $e) {
-        echo json_encode(['status' => 'error', 'message' => 'Ошибка: ' . $e->getMessage()]);
+        die('Ошибка get_prof: ' . $e->getMessage());
     }
     exit;
 }
@@ -27,15 +22,15 @@ if (isset($_POST['action']) && $_POST['action'] === 'get_prof') {
 
 
 // получаем данные для услуг
-if (isset($_POST['action']) && $_POST['action'] === 'get_services') {
+if (($_POST['action'] ) === 'get_services') {
     try {
-        $stmt = $db->query("SELECT * FROM yclygi");
+        $stmt = $pdo->query("SELECT * FROM yclygi");
         $services = $stmt->fetchAll();
 
         echo json_encode(['status' => 'success', 'services' => $services]);
 
     } catch (PDOException $e) {
-        echo json_encode(['status' => 'error', 'message' => 'Ошибка: ' . $e->getMessage()]);
+        die('Ошибка get_services: ' . $e->getMessage());
     }
     exit;
 }
@@ -43,7 +38,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'get_services') {
 
 
 // запись на консультацию
-if (isset($_POST['action']) && $_POST['action'] === 'submit_consult') {
+if (($_POST['action'] ) === 'submit_consult') {
     try {
         $fam = $_POST['fam'] ;
         $name = $_POST['name'];
@@ -52,14 +47,21 @@ if (isset($_POST['action']) && $_POST['action'] === 'submit_consult') {
         $call_time = $_POST['call_time'];
         $service = $_POST['service'] ;
 
-        $stmt = $db->prepare("INSERT INTO consultations (name, surname, phone, birthdate, call_time, service_direction) VALUES (?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$name, $fam, $phone, $birthdate, $call_time, $service]);
+        $stmt = $pdo->prepare("INSERT INTO consultations (name, surname, phone, birthdate, call_time, service_direction) VALUES (?, ?, ?, ?, ?, ?)");
+        
+        $stmt->bindParam(1, $name);
+        $stmt->bindParam(2, $fam);
+        $stmt->bindParam(3, $phone);
+        $stmt->bindParam(4, $birthdate);
+        $stmt->bindParam(5, $call_time);
+        $stmt->bindParam(6, $service);
+        $stmt->execute();
 
         echo json_encode(['status' => 'success', 'message' => 'Заявка отправлена']);
 
     } catch (PDOException $e) {
-        echo json_encode(['status' => 'error', 'message' => 'Ошибка: ' . $e->getMessage()]);
+        die('Ошибка submit_consult: ' . $e->getMessage());
     }
-    exit;
 }
 
+?>
